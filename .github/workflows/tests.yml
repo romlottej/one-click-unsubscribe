@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: pytest
+      - name: test the page as well
+        run: |
+          mkdir -p test/web && cp unsubscribe.php test/web/
+          php -S 127.0.0.1:8599 -t test/web &
+          sleep 1
+          PAGE_URL=http://127.0.0.1:8599/unsubscribe.php PAGE_REQUESTS=test/unsubscribe-requests/requests.jsonl pytest
