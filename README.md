@@ -27,14 +27,14 @@ An unsubscribe page for people who send their own emails. One PHP file for your 
 
 4. Regularly, fetch the requests and update your list of blocked addresses:
 
-       scp me@example.com:unsubscribe-requests/requests.jsonl .
+       scp me@example.com:unsubscribe-requests/requests.jsonl . &&
        python3 unsubscribe.py collect requests.jsonl blocked.txt
 
 5. Before every mailing, leave out everybody in `blocked.txt`.
 
 ## Good to know
 
-- The page says "we will not write again" at once, but that only becomes true after steps 4 and 5. Run step 4 every hour or every day, not once a month.
+- The page says "we will not write again" at once, but that only becomes true after steps 4 and 5. Run step 4 every hour or every day, not once a month. If the download fails, it stops with an error. Make sure you get to see that error.
 - The address in the link is encoded, not hidden. Whoever has the link can read it.
 - The web server cannot check the signature, because it does not have the key. Forged requests are saved and then thrown out in step 4. The file stops growing at 2 MB, so empty it now and then.
 - Gmail also needs the two headers to be covered by your DKIM signature. Your mail provider normally does this.

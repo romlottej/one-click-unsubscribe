@@ -38,7 +38,9 @@ def test_signature_of_another_address():
 
 def test_collect_twice(tmp_path):
     requests, blocked = tmp_path / "r.jsonl", tmp_path / "blocked.txt"
-    assert u.collect(requests, blocked) == (0, 0)
+    with pytest.raises(SystemExit, match="is not there"):
+        u.collect(requests, blocked)
+    assert not blocked.exists()
     requests.write_text(json.dumps({"t": u.token("jane@example.com")}) + '\nrubbish\n[]\n{"t": "x.y"}\n')
     assert u.collect(requests, blocked) == (1, 3)
     assert u.collect(requests, blocked) == (0, 3)

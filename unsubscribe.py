@@ -58,9 +58,12 @@ def address(code: str) -> str | None:
 
 def collect(requests: Path, blocked: Path) -> tuple[int, int]:
     """Returns (new, invalid). Running it again on the same file changes nothing."""
+    if not requests.exists():
+        raise SystemExit(f"{requests} is not there, so nobody was added. Did the download work? "
+                         "(Before the first person unsubscribes, there is no such file on the server.)")
     have = set(blocked.read_text(encoding="utf-8").split()) if blocked.exists() else set()
     new, invalid = [], 0
-    for line in requests.read_text(encoding="utf-8").splitlines() if requests.exists() else []:
+    for line in requests.read_text(encoding="utf-8").splitlines():
         try:
             email = address(json.loads(line)["t"])
         except (ValueError, KeyError, TypeError):
